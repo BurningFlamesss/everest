@@ -1,9 +1,9 @@
 /* GENERATED FILE — run `yarn tokens` to rebuild. Source: src/tokens/*.ts */
 :root {
 	/* colour - Red, Yellow, Black, White scheme */
-	--c-red: #dc2626;
-	--c-red-dark: #b91c1c;
-	--c-red-light: #fef2f2;
+	--c-red: #cc370f;
+	--c-red-dark: #b6300f;
+	--c-red-light: #fdf1ec;
 	--c-yellow: #eab308;
 	--c-yellow-dark: #f59e0b;
 	--c-yellow-light: #fefce8;
@@ -21,8 +21,8 @@
 	--c-gray-900: #171717;
 
 	/* colour, as raw channels — required for alpha */
-	--c-red-rgb: 220 38 38;
-	--c-red-dark-rgb: 185 28 28;
+	--c-red-rgb: 204 55 15;
+	--c-red-dark-rgb: 182 48 15;
 	--c-yellow-rgb: 251 191 36;
 	--c-yellow-dark-rgb: 245 158 11;
 	--c-black-rgb: 0 0 0;

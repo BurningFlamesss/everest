@@ -13,8 +13,14 @@ function withParams(
 	fm: "avif" | "webp" | "jpg",
 	q = 68,
 ): string {
-	const sep = src.includes("?") ? "&" : "?";
-	return `${src}${sep}w=${w}&q=${q}&fm=${fm}&fit=crop&auto=format`;
+	const [base, query = ""] = src.split("?");
+	const params = new URLSearchParams(query);
+	params.set("w", String(w));
+	params.set("q", String(q));
+	params.set("fm", fm);
+	params.set("fit", "crop");
+	params.set("auto", "format");
+	return `${base}?${params.toString()}`;
 }
 
 export function srcSet(src: string, fm: "avif" | "webp" | "jpg"): string {

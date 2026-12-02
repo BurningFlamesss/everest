@@ -4,7 +4,10 @@ const U = "https://images.unsplash.com/";
 
 /** Every photograph on the site is declared here once, with final-quality alt text. */
 export function img(id: string, alt: string, width = 1600, height = 1067): Img {
-	return { src: U + id, alt, width, height };
+	// Unsplash honours w/q/fm at the edge: without them the card below would
+	// pull the 3 MB original instead of a ~90 KB AVIF.
+	const query = `auto=format&fit=crop&w=${Math.min(width, 1200)}&q=72`;
+	return { src: `${U}${id}?${query}`, alt, width, height };
 }
 
 export const photos = {

@@ -163,13 +163,33 @@ export async function saveMarks(input: {
 }) {
 	const schedule = await prisma.examSchedule.findUnique({
 		where: { id: input.scheduleId },
-		select: { maxMarks: true },
+		select: {
+			maxMarks: true,
+			course: {
+				select: {
+					enrollments: {
+						where: { status: "ACTIVE" },
+						select: { studentId: true },
+					},
+				},
+			},
+		},
 	});
 
 	if (!schedule) throw new Error("EXAM_SCHEDULE_NOT_FOUND");
 
+	const enrolled = new Set(
+		schedule.course.enrollments.map((entry) => entry.studentId),
+	);
+
 	for (const mark of input.marks) {
 		if (mark.score === null) continue;
+
+		if (!enrolled.has(mark.studentId)) {
+			throw new Error(
+				"You can only enter marks for students enrolled in this subject.",
+			);
+		}
 
 		if (
 			!Number.isFinite(mark.score) ||

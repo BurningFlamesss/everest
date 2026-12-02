@@ -10,9 +10,9 @@
   --font-weight-regular: 400;
   --font-weight-medium: 500;
 
-  --color-red: #DC2626;
-  --color-red-dark: #B91C1C;
-  --color-red-light: #FEF2F2;
+  --color-red: #CC370F;
+  --color-red-dark: #B6300F;
+  --color-red-light: #FDF1EC;
   --color-yellow: #EAB308;
   --color-yellow-dark: #F59E0B;
   --color-yellow-light: #FEFCE8;
@@ -43,16 +43,16 @@
   --color-muted-foreground: var(--color-n-600);
   --color-accent: var(--color-yellow);
   --color-accent-foreground: var(--color-black);
-  --color-destructive: var(--color-red);
+  --color-destructive: #DC2626;
   --color-destructive-foreground: var(--color-white);
-  --color-border: var(--color-gray-300);
-  --color-input: var(--color-gray-300);
+  --color-border: #E7CBBF;
+  --color-input: #D9BFB4;
   --color-ring: var(--color-red);
 
   /* --- RYBW design-system tokens (modern template + admin) --- */
   --color-ink: #000000;
   --color-paper: #FEF2F2;
-  --color-brand: #DC2626;
+  --color-brand: #CC370F;
   --color-n-50: #FAFAFA;
   --color-n-100: #F5F5F5;
   --color-n-200: #E5E5E5;
@@ -64,9 +64,9 @@
   --color-n-800: #262626;
   --color-n-900: #171717;
   --color-hairline: #E5E5E5;
-  --color-rule: #D4D4D4;
-  --color-rule-soft: #E5E5E5;
-  --color-rule-strong: #171717;
+  --color-rule: #E7CBBF;
+  --color-rule-soft: #F2DFD6;
+  --color-rule-strong: #CC370F;
   --color-surface-0: #FEF2F2;
   --color-surface-1: #FEF2F2;
   --color-surface-2: #F5F5F5;
@@ -145,7 +145,7 @@
 		--card-foreground: 0 0% 0%;
 		--popover: 0 100% 98%;
 		--popover-foreground: 0 0% 0%;
-		--primary: 0 85% 51%;
+		--primary: 13 86% 43%;
 		--primary-foreground: 0 0% 100%;
 		--secondary: 0 0% 96%;
 		--secondary-foreground: 0 0% 0%;
@@ -168,7 +168,7 @@
 		--card-foreground: 0 0% 100%;
 		--popover: 0 0% 5%;
 		--popover-foreground: 0 0% 100%;
-		--primary: 0 75% 55%;
+		--primary: 12 85% 39%;
 		--primary-foreground: 0 0% 100%;
 		--secondary: 0 0% 10%;
 		--secondary-foreground: 0 0% 100%;
@@ -295,6 +295,13 @@
 }
 
 @layer components {
+	/* Paint work for below-the-fold sections is deferred until they approach
+	   the viewport (Chromium/WebKit), which keeps the first interaction cheap. */
+	.cv-auto {
+		content-visibility: auto;
+		contain-intrinsic-size: auto 900px;
+	}
+
 	/* Max width container for content pages (not landing, login, dashboard) */
 	.content-max,
 	.u-container,
@@ -388,7 +395,7 @@
 	}
 
 	.btn-primary {
-		@apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90;
+		@apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-primary bg-primary text-primary-foreground transition-colors hover:bg-transparent hover:text-primary;
 	}
 
 	.btn-secondary {
@@ -826,47 +833,97 @@
 		gap: 10px;
 	}
 
-	/* --- home hero kit --- */
-	.hero {
-		position: relative;
-		height: 100svh;
-		min-height: 560px;
-		overflow: hidden;
-		background: var(--color-ink, #000);
-		color: var(--color-paper, #fff);
+	/* --- home hero: one plate, four copy slides --- */
+	.home-hero__media {
+		animation: home-hero-drift 44s ease-in-out infinite alternate;
+		transform-origin: 55% 45%;
 	}
 
-	.hero-title {
-		position: absolute;
-		inset: 0;
-		z-index: 2;
-		display: flex;
-		flex-direction: column;
-		justify-content: flex-end;
-		padding: clamp(20px, 5vw, 52px);
-		pointer-events: none;
+	/* The copy block fades up as one piece; the title's words follow it. */
+	.home-hero__copy {
+		animation: home-hero-rise 620ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 	}
 
-	.hero-title p {
-		margin: 0 0 16px;
-		font-family: var(--font-mono, monospace);
-		font-size: 10px;
-		letter-spacing: 0.18em;
-		text-transform: uppercase;
-		color: var(--color-yellow, #eab308);
+	.home-hero__word {
+		animation: home-hero-word 520ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 	}
 
-	.hero-title h1 {
-		margin: 0;
-		max-width: 18ch;
-		font-size: clamp(44px, 7.5vw, 128px);
-		line-height: 0.88;
-		letter-spacing: -0.02em;
-		color: var(--color-paper, #fff);
+	.home-hero__body {
+		animation: home-hero-fade 620ms ease-out 160ms both;
 	}
 
-	.hero-next-section {
-		will-change: transform, clip-path;
+	.home-hero__actions {
+		animation: home-hero-fade 620ms ease-out 280ms both;
+	}
+
+	.home-hero__progress {
+		width: 100%;
+		transform-origin: left center;
+		animation-name: home-hero-progress;
+		animation-timing-function: linear;
+		animation-fill-mode: both;
+	}
+
+	@keyframes home-hero-drift {
+		from {
+			transform: scale(1);
+		}
+		to {
+			transform: scale(1.06);
+		}
+	}
+
+	@keyframes home-hero-rise {
+		from {
+			opacity: 0;
+			transform: translate3d(0, 16px, 0);
+		}
+		to {
+			opacity: 1;
+			transform: translate3d(0, 0, 0);
+		}
+	}
+
+	@keyframes home-hero-word {
+		from {
+			opacity: 0;
+			transform: translate3d(0, 0.3em, 0);
+		}
+		to {
+			opacity: 1;
+			transform: translate3d(0, 0, 0);
+		}
+	}
+
+	@keyframes home-hero-fade {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+
+	@keyframes home-hero-progress {
+		from {
+			transform: scaleX(0);
+		}
+		to {
+			transform: scaleX(1);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.home-hero__media,
+		.home-hero__copy,
+		.home-hero__word,
+		.home-hero__body,
+		.home-hero__actions {
+			animation: none !important;
+		}
+		.home-hero__progress {
+			transform: none;
+		}
 	}
 
 	.pillar-section {

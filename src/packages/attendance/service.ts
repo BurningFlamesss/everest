@@ -143,7 +143,18 @@ export async function saveAttendance(input: {
 	const [register, existing] = await Promise.all([
 		prisma.attendanceSession.findUnique({
 			where: { id: input.sessionId },
-			select: { id: true, date: true },
+			select: {
+				id: true,
+				date: true,
+				course: {
+					select: {
+						enrollments: {
+							where: { status: "ACTIVE" },
+							select: { studentId: true },
+						},
+					},
+				},
+			},
 		}),
 		prisma.attendanceRecord.findMany({
 			where: { sessionId: input.sessionId },
@@ -152,6 +163,10 @@ export async function saveAttendance(input: {
 	]);
 
 	if (!register) throw new Error("SESSION_NOT_FOUND");
+
+	const enrolled = new Set(
+		register.course.enrollments.map((entry) => entry.studentId),
+	);
 
 	const saved = new Map(
 		existing.map((record) => [record.studentId, record] as const),
@@ -178,6 +193,12 @@ export async function saveAttendance(input: {
 		const current = saved.get(record.studentId);
 
 		if (!current) {
+			if (!enrolled.has(record.studentId)) {
+				throw new Error(
+					"You can only mark students enrolled in this subject.",
+				);
+			}
+
 			creates.push({
 				sessionId: input.sessionId,
 				studentId: record.studentId,

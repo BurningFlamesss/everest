@@ -1,4 +1,5 @@
 import { ERROR_CODES } from "#/lib/error-codes.ts";
+import { sanitizeRichHtml } from "#/lib/sanitize.ts";
 import { prisma } from "#/packages/db/index.ts";
 import { slugify } from "#/packages/invite/invite-service.ts";
 
@@ -131,7 +132,7 @@ export async function createNotice(input: NoticeInput) {
 			title: input.title.trim(),
 			slug: await uniqueNoticeSlug(input.title),
 			summary: input.summary?.trim() || null,
-			body: input.body,
+			body: sanitizeRichHtml(input.body),
 			category: input.category?.trim() || null,
 			coverImage: input.coverImage?.trim() || null,
 			attachments: attachmentCreates(input.attachments)
@@ -167,7 +168,9 @@ export async function updateNotice(id: string, input: Partial<NoticeInput>) {
 			...(input.summary !== undefined
 				? { summary: input.summary.trim() || null }
 				: {}),
-			...(input.body !== undefined ? { body: input.body } : {}),
+			...(input.body !== undefined
+				? { body: sanitizeRichHtml(input.body) }
+				: {}),
 			...(input.category !== undefined
 				? { category: input.category.trim() || null }
 				: {}),

@@ -189,7 +189,10 @@ export function toCsv(
 	if (!rows.length) return "";
 	const keys = columns ?? Object.keys(rows[0]);
 	const escape = (value: unknown) => {
-		const str = value === null || value === undefined ? "" : String(value);
+		let str = value === null || value === undefined ? "" : String(value);
+		// Neutralise spreadsheet formulas: a cell starting with = + - @ or a
+		// control character is evaluated by Excel/Sheets when the export opens.
+		if (/^[=+\-@\t\r]/.test(str)) str = `'${str}`;
 		return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
 	};
 	return [

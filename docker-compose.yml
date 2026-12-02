@@ -78,6 +78,31 @@ services:
 
     restart: "no"
 
+  # Shared store for better-auth sessions and rate limiting. Persistence keeps
+  # counters/sessions across restarts; production can point REDIS_URL at a
+  # managed Redis instead.
+  redis:
+    image: ${REDIS_IMAGE:-redis:7-alpine}
+
+    container_name: scms-redis
+
+    restart: unless-stopped
+
+    command: ["redis-server", "--appendonly", "yes"]
+
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+
+    volumes:
+      - redis_data:/data
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 volumes:
   postgres_data:
   minio_data:
+  redis_data:

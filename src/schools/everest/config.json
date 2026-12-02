@@ -8,10 +8,10 @@
 	},
 	"theme": {
 		"template": "modern",
-		"primary": "#DC2626",
+		"primary": "#CC370F",
 		"accent": "#EAB308",
 		"background": "#f6f1e8",
-		"sidebar": "#DC2626"
+		"sidebar": "#CC370F"
 	},
 	"features": {
 		"clubs": true,

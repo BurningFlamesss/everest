@@ -7,6 +7,10 @@ import {
 } from "#/packages/auth/permissions.ts";
 import { InviteError } from "./invite-service.ts";
 import {
+	consumeRateLimit,
+	hashThrottleValue,
+} from "#/lib/request-throttle.ts";
+import {
 	approveInviteRequest,
 	createInviteRequest,
 	listInviteRequests,
@@ -53,12 +57,69 @@ const publicRequestSchema = z.object({
 	email: z.string().trim().email("Enter a valid email address").max(200),
 	type: z.enum(["STAFF", "STUDENT"]),
 	message: z.string().trim().max(1000).optional(),
+	/** Honeypot: real users never see or fill this field. */
+	website: z.string().max(200).optional(),
+	/** Epoch ms when the form mounted, used for the minimum fill time. */
+	formOpenedAt: z.number().int().positive().optional(),
 });
+
+/** Signup requests opened less than this long before submit are treated as bots. */
+const MIN_FILL_TIME_MS = 2500;
+const RATE_LIMIT_MAX = 5;
+const RATE_LIMIT_WINDOW_SECONDS = 600;
 
 export const requestInviteAction = createServerFn()
 	.validator(publicRequestSchema)
 	.handler(async ({ data }) => {
 		try {
+			// Honeypot hit: pretend success so bots get no feedback.
+			if (data.website) {
+				return {
+					success: true as const,
+					request: {
+						id: "pending",
+						name: data.name,
+						email: data.email,
+						type: data.type,
+						status: "PENDING" as const,
+					},
+				};
+			}
+
+			if (
+				data.formOpenedAt &&
+				Date.now() - data.formOpenedAt >= 0 &&
+				Date.now() - data.formOpenedAt < MIN_FILL_TIME_MS
+			) {
+				return {
+					success: false as const,
+					error:
+						"That was a little too quick — check your details and try again.",
+					code: "FORM_TOO_QUICK",
+				};
+			}
+
+			const { getRequestHeaders } = await import("@tanstack/react-start/server");
+			const headers = getRequestHeaders();
+			const forwarded = headers.get("x-forwarded-for");
+			const ip =
+				forwarded?.split(",")[0]?.trim() || headers.get("x-real-ip") || null;
+			const throttleKey = `rate:invite-request:${hashThrottleValue(
+				ip ?? "unknown",
+			)}`;
+			const throttle = await consumeRateLimit(throttleKey, {
+				limit: RATE_LIMIT_MAX,
+				windowSeconds: RATE_LIMIT_WINDOW_SECONDS,
+			});
+
+			if (!throttle.allowed) {
+				return {
+					success: false as const,
+					error: `Too many requests. Please try again in ${throttle.retryAfterSeconds} seconds.`,
+					code: "RATE_LIMITED",
+				};
+			}
+
 			const request = await createInviteRequest(data);
 
 			return {

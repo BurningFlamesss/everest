@@ -358,7 +358,7 @@ function RouteComponent() {
 							type="button"
 							onClick={() => setOpen(pinned)}
 							data-testid="notice-pinned-read-button"
-							className="mt-8 inline-flex h-11 items-center gap-2 rounded-field bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors duration-fast hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+							className="mt-8 inline-flex h-11 items-center gap-2 rounded-field border border-primary bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors duration-fast hover:bg-transparent hover:text-red-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
 						>
 							Read the full notice
 							<ArrowRight className="h-4 w-4" aria-hidden="true" />

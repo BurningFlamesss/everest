@@ -146,7 +146,7 @@ function RouteComponent() {
 						src={str(
 							visual?.fields ?? {},
 							"image",
-							"/schools/everest/landing-footage/frame_0001.jpeg",
+							"/schools/everest/everest-1280.webp",
 						)}
 						alt="School architecture marking the entrance to Everest"
 						eager

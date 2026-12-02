@@ -69,7 +69,7 @@ export const getClubBoardFn = createServerFn()
 
 		const [roles, posts, unassignedMembers] = await Promise.all([
 			listClubRoles(club.id),
-			listClubPosts(club.id),
+			listClubPosts(club.id, { canCreatePosts: true }),
 			prisma.clubMember.findMany({
 				where: { clubId: club.id, roleId: null },
 				select: {
@@ -128,7 +128,19 @@ export const getClubPostsFn = createServerFn()
 			return { success: false as const, error: "Club not found" };
 		}
 
-		return { success: true as const, posts: await listClubPosts(club.id) };
+		const user = await getSessionUser();
+		const access = user?.id
+			? await resolveClubAccess(club.id, user.id)
+			: EMPTY_ACCESS;
+
+		return {
+			success: true as const,
+			posts: await listClubPosts(club.id, {
+				userId: user?.id,
+				isMember: access.isMember,
+				canCreatePosts: access.canCreatePosts,
+			}),
+		};
 	});
 
 export const getPublicClubActivitiesFn = createServerFn().handler(async () => {
@@ -365,8 +377,7 @@ export const getClubDetailFn = createServerFn()
 		}
 
 		const user = await getSessionUser();
-		const [posts, access, joinState] = await Promise.all([
-			listClubPosts(club.id),
+		const [access, joinState] = await Promise.all([
 			user?.id
 				? resolveClubAccess(club.id, user.id)
 				: Promise.resolve(EMPTY_ACCESS),
@@ -378,6 +389,12 @@ export const getClubDetailFn = createServerFn()
 						requestStatus: null,
 					}),
 		]);
+
+		const posts = await listClubPosts(club.id, {
+			userId: user?.id,
+			isMember: access.isMember,
+			canCreatePosts: access.canCreatePosts,
+		});
 
 		return {
 			success: true as const,

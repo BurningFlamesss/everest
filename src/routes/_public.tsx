@@ -1,8 +1,4 @@
-import {
-	createFileRoute,
-	Outlet,
-	useRouterState,
-} from "@tanstack/react-router";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { PageShell } from "#/templates/modern/components/layout/PageShell";
 
 /**
@@ -11,18 +7,17 @@ import { PageShell } from "#/templates/modern/components/layout/PageShell";
  * so the sidebar, notice ticker and footer are rendered once from here instead
  * of being imported per page.
  *
- * The landing page uses `variant="overlay"` — its hero bleeds the full width
- * and the sidebar floats on top — every other public page uses the default
- * frame, which offsets the content column by the sidebar's width.
+ * Every page uses the default frame, so the whole content column — the
+ * landing hero included — shifts with the sidebar's `--nav-w` when it opens
+ * or collapses.
  */
 export const Route = createFileRoute("/_public")({
 	component: PublicLayoutRoute,
 });
 
 function PublicLayoutRoute() {
-	const pathname = useRouterState({ select: (s) => s.location.pathname });
 	return (
-		<PageShell variant={pathname === "/" ? "overlay" : "default"}>
+		<PageShell>
 			<Outlet />
 		</PageShell>
 	);

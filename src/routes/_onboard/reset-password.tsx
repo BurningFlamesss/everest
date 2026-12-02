@@ -19,7 +19,7 @@ import {
 import { Input } from "#/templates/modern/components/Input.tsx";
 import { Label } from "#/templates/modern/components/Label.tsx";
 
-const VISUAL_IMAGE = "/schools/everest/landing-footage/frame_0001.jpeg";
+const VISUAL_IMAGE = "/schools/everest/everest-1280.webp";
 
 interface ResetSearch {
 	token?: string;

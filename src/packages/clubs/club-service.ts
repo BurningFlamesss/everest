@@ -3,6 +3,7 @@ import {
 	parseClubPermissions,
 } from "#/packages/clubs/permissions.ts";
 import { prisma } from "#/packages/db/index.ts";
+import { sanitizeRichHtml } from "#/lib/sanitize.ts";
 
 /**
  * Club roles, membership and feed service.
@@ -305,9 +306,35 @@ export interface ClubPostInput {
 	isPinned?: boolean;
 }
 
-export async function listClubPosts(clubId: string) {
+export async function listClubPosts(
+	clubId: string,
+	viewer: {
+		userId?: string | null;
+		isMember?: boolean;
+		canCreatePosts?: boolean;
+	} = {},
+) {
+	const visibility: Array<"PUBLIC" | "MEMBERS_ONLY" | "DRAFT"> = ["PUBLIC"];
+
+	if (viewer.isMember || viewer.canCreatePosts) {
+		visibility.push("MEMBERS_ONLY");
+	}
+
+	if (viewer.canCreatePosts) {
+		visibility.push("DRAFT");
+	}
+
 	return prisma.post.findMany({
-		where: { clubId },
+		where: {
+			clubId,
+			OR: [
+				{ visibility: { in: visibility } },
+				// Authors can still see their own drafts before an officer publishes.
+				...(!viewer.canCreatePosts && viewer.userId
+					? [{ visibility: "DRAFT" as const, authorId: viewer.userId }]
+					: []),
+			],
+		},
 		orderBy: [{ isPinned: "desc" }, { createdAt: "desc" }],
 		include: {
 			author: { select: { id: true, name: true, image: true } },
@@ -495,7 +522,7 @@ export async function createClubPost(
 			clubId,
 			authorId: userId,
 			title: input.title.trim(),
-			body: input.body.trim(),
+			body: sanitizeRichHtml(input.body.trim()),
 			excerpt: input.excerpt?.trim() || null,
 			coverImage: input.coverImage?.trim() || null,
 			category: input.category?.trim() || "General",
@@ -555,7 +582,7 @@ export async function updateClubPost(
 				? { title: input.title.trim() }
 				: {}),
 			...(input.body !== undefined && canEdit
-				? { body: input.body.trim() }
+				? { body: sanitizeRichHtml(input.body.trim()) }
 				: {}),
 			...(input.excerpt !== undefined && canEdit
 				? { excerpt: input.excerpt?.trim() || null }

@@ -3,16 +3,26 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { serverEnv } from "#/env/server.ts";
 import { renderMailTemplate, sendMail } from "#/packages/notifications/mail.ts";
+import { createRedisSecondaryStorage } from "./secondary-storage.ts";
 
 const { prisma } = await import("../db/index");
 
+const secondaryStorage = await createRedisSecondaryStorage();
+
 export const auth = betterAuth({
+	secondaryStorage,
+	rateLimit: secondaryStorage
+		? { enabled: true, storage: "secondary-storage" }
+		: undefined,
 	database: prismaAdapter(prisma, {
 		provider: "postgresql",
 	}),
 
 	emailAndPassword: {
 		enabled: true,
+		// The portal is invitation-only: accounts are created by the invite
+		// activation flow, never by the public sign-up endpoint.
+		disableSignUp: true,
 		requireEmailVerification: false,
 		revokeSessionsOnPasswordReset: true,
 

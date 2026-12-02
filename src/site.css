@@ -1,0 +1,11 @@
+/*
+ * One stylesheet for the whole app.
+ *
+ * These four sheets used to be linked separately from the root route, which
+ * cost four round trips on first paint. Import order is preserved exactly as
+ * the old <link> order: global → app → index → theme tokens.
+ */
+@import "./styles.css";
+@import "./app.css";
+@import "./index.css";
+@import "./templates/modern/components/tokens/theme.css";

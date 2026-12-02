@@ -30,6 +30,10 @@ export const serverEnv = createEnv({
 			.transform((value) => value === "true"),
 		MAIL_FROM: z.string().trim().optional(),
 
+		// Shared store for better-auth sessions and rate limiting. Unset keeps the
+		// per-process memory fallback.
+		REDIS_URL: z.string().trim().min(1).optional(),
+
 		STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
 		STORAGE_LOCAL_DIR: z.string().default(".data/uploads"),
 		S3_ENDPOINT: z.string().default("localhost"),

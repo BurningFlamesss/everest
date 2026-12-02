@@ -97,7 +97,7 @@ function ClubDetailPage() {
 			return (
 				<Link
 					to="/login"
-					className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
+					className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-primary bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-transparent hover:text-red-dark"
 				>
 					Sign in to join
 				</Link>
@@ -143,7 +143,7 @@ function ClubDetailPage() {
 				onClick={() => void join()}
 				disabled={isJoining}
 				data-testid="club-join-button"
-				className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+				className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-primary bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-transparent hover:text-red-dark disabled:cursor-not-allowed disabled:opacity-60"
 			>
 				{isJoining ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
 				{club.joinPolicy === "OPEN" ? "Join club" : "Request to join"}

@@ -156,7 +156,7 @@ function AdmissionsPage() {
 						<span className="flex flex-wrap items-center gap-3">
 							<Link
 								to={primaryHref as "/contact"}
-								className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+								className="inline-flex items-center gap-2 rounded-full border border-primary bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-transparent hover:text-red-dark"
 							>
 								{primaryLabel} <ArrowRight className="h-4 w-4" />
 							</Link>
@@ -229,7 +229,7 @@ function AdmissionsPage() {
 						<div className="mt-6 flex flex-wrap gap-3">
 							<Link
 								to={ctaHref as "/contact"}
-								className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring"
+								className="inline-flex min-h-11 items-center rounded-full border border-primary bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-transparent hover:text-red-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring"
 							>
 								{ctaLabel}
 							</Link>

@@ -25,11 +25,8 @@ import { getSchoolConfig, getSchoolContent } from "#/packages/school/loader.ts";
 import { schoolThemeStyle } from "#/packages/school/theme.ts";
 import { AuthProvider } from "#/providers/AuthProvider";
 import { Sidebar } from "#/templates/modern/components/layout/Sidebar";
-import themeCss from "#/templates/modern/components/tokens/theme.css?url";
+import siteCss from "../site.css?url";
 import type { MyRouterContext } from "#/types/router-context.ts";
-import appCss from "../app.css?url";
-import indexCss from "../index.css?url";
-import globalCss from "../styles.css?url";
 
 function ErrorComponent() {
 	return (
@@ -77,6 +74,108 @@ function NotFoundComponent() {
 	);
 }
 
+/**
+ * Everything public pages need from the database, in one parallel batch.
+ * Cached for 60s at the module level (and de-duplicated while in flight) so
+ * a warm server answers routing requests without touching Postgres again.
+ */
+async function loadGlobalContent() {
+	// Wrap DB requests with a timeout to prevent infinite hanging when DB is asleep/down
+	const withTimeout = <T,>(promise: Promise<T>, ms = 4000): Promise<T> =>
+		Promise.race([
+			promise,
+			new Promise<T>((_, reject) =>
+				setTimeout(() => reject(new Error("Loader query timeout")), ms),
+			),
+		]);
+
+	// Fetch every published CMS page + every public content collection so all
+	// public pages are driven from the database. Each call is independently
+	// fault-tolerant — a single failure falls back to null and the affected page
+	// renders its static placeholder content instead of erroring the whole load.
+	const [
+		configResult,
+		pagesResult,
+		sidebarContentResult,
+		facultyMembersResult,
+		noticesResult,
+		scholarshipsResult,
+		albumsResult,
+		facilitiesResult,
+		resourcesResult,
+		boardResultsResult,
+		programsResult,
+		busRoutesResult,
+		calendarEventsResult,
+	] = await Promise.allSettled([
+		withTimeout(getSchoolConfigServer({ data: { identifier: "everest" } })),
+		withTimeout(getAllPublishedPagesServer()),
+		withTimeout(getSchoolContentServer({ data: { identifier: "everest" } })),
+		withTimeout(getFacultyMembersServer()),
+		withTimeout(getNoticesServer()),
+		withTimeout(getScholarshipsServer()),
+		withTimeout(getAlbumsServer()),
+		withTimeout(getFacilitiesServer()),
+		withTimeout(getResourcesServer()),
+		withTimeout(getBoardResultsServer()),
+		withTimeout(getProgramsServer()),
+		withTimeout(getBusRoutesServer()),
+		withTimeout(getCalendarEventsServer()),
+	]);
+
+	const settled = <T,>(r: PromiseSettledResult<T>): T | null =>
+		r.status === "fulfilled" ? r.value : null;
+
+	const config = settled(configResult) ?? getSchoolConfig("everest");
+	const fallbackContent = getSchoolContent("everest");
+	const sidebarContent = settled(sidebarContentResult) ?? fallbackContent;
+
+	// Key published pages by their WebsitePageKey so useWebsitePageContent(key)
+	// resolves for every managed page, not just a hardcoded few.
+	const pages = settled(pagesResult) ?? [];
+
+	const content: Record<string, unknown> = {
+		// Always ship a sidebar: when the database is unreachable (or not yet
+		// seeded) the bundled navigation is used instead of an empty menu.
+		sidebar: sidebarContent?.sidebar ?? fallbackContent.sidebar,
+	};
+	for (const page of pages) {
+		if (page && page.key) content[page.key] = page;
+	}
+
+	// Entity collections — only set when non-empty so pages keep their static
+	// fallback when a table has not been seeded yet.
+	const collections: Array<[string, unknown[] | null]> = [
+		["facultyMembers", settled(facultyMembersResult)],
+		["notices", settled(noticesResult)],
+		["scholarships", settled(scholarshipsResult)],
+		["albums", settled(albumsResult)],
+		["facilities", settled(facilitiesResult)],
+		["resources", settled(resourcesResult)],
+		["boardResults", settled(boardResultsResult)],
+		["programs", settled(programsResult)],
+		["busRoutes", settled(busRoutesResult)],
+		["calendarEvents", settled(calendarEventsResult)],
+	];
+	for (const [key, rows] of collections) {
+		if (Array.isArray(rows) && rows.length > 0) content[key] = rows;
+	}
+
+	return {
+		config,
+		content,
+	};
+}
+
+const GLOBAL_CONTENT_TTL_MS = 60_000;
+let globalContentCache: {
+	at: number;
+	data: Awaited<ReturnType<typeof loadGlobalContent>>;
+} | null = null;
+let globalContentInFlight: Promise<
+	Awaited<ReturnType<typeof loadGlobalContent>>
+> | null = null;
+
 export const Route = createRootRouteWithContext<MyRouterContext>()({
 	async beforeLoad() {
 		const session = await getSessionFn();
@@ -102,91 +201,23 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 		};
 	},
 	async loader() {
-		// Wrap DB requests with a timeout to prevent infinite hanging when DB is asleep/down
-		const withTimeout = <T,>(promise: Promise<T>, ms = 4000): Promise<T> =>
-			Promise.race([
-				promise,
-				new Promise<T>((_, reject) =>
-					setTimeout(() => reject(new Error("Loader query timeout")), ms),
-				),
-			]);
-
-		// Fetch every published CMS page + every public content collection so all
-		// public pages are driven from the database. Each call is independently
-		// fault-tolerant — a single failure falls back to null and the affected page
-		// renders its static placeholder content instead of erroring the whole load.
-		const [
-			configResult,
-			pagesResult,
-			sidebarContentResult,
-			facultyMembersResult,
-			noticesResult,
-			scholarshipsResult,
-			albumsResult,
-			facilitiesResult,
-			resourcesResult,
-			boardResultsResult,
-			programsResult,
-			busRoutesResult,
-			calendarEventsResult,
-		] = await Promise.allSettled([
-			withTimeout(getSchoolConfigServer({ data: { identifier: "everest" } })),
-			withTimeout(getAllPublishedPagesServer()),
-			withTimeout(getSchoolContentServer({ data: { identifier: "everest" } })),
-			withTimeout(getFacultyMembersServer()),
-			withTimeout(getNoticesServer()),
-			withTimeout(getScholarshipsServer()),
-			withTimeout(getAlbumsServer()),
-			withTimeout(getFacilitiesServer()),
-			withTimeout(getResourcesServer()),
-			withTimeout(getBoardResultsServer()),
-			withTimeout(getProgramsServer()),
-			withTimeout(getBusRoutesServer()),
-			withTimeout(getCalendarEventsServer()),
-		]);
-
-		const settled = <T,>(r: PromiseSettledResult<T>): T | null =>
-			r.status === "fulfilled" ? r.value : null;
-
-		const config = settled(configResult) ?? getSchoolConfig("everest");
-		const fallbackContent = getSchoolContent("everest");
-		const sidebarContent = settled(sidebarContentResult) ?? fallbackContent;
-
-		// Key published pages by their WebsitePageKey so useWebsitePageContent(key)
-		// resolves for every managed page, not just a hardcoded few.
-		const pages = settled(pagesResult) ?? [];
-
-		const content: Record<string, unknown> = {
-			// Always ship a sidebar: when the database is unreachable (or not yet
-			// seeded) the bundled navigation is used instead of an empty menu.
-			sidebar: sidebarContent?.sidebar ?? fallbackContent.sidebar,
-		};
-		for (const page of pages) {
-			if (page && page.key) content[page.key] = page;
+		if (
+			globalContentCache &&
+			Date.now() - globalContentCache.at < GLOBAL_CONTENT_TTL_MS
+		) {
+			return globalContentCache.data;
 		}
-
-		// Entity collections — only set when non-empty so pages keep their static
-		// fallback when a table has not been seeded yet.
-		const collections: Array<[string, unknown[] | null]> = [
-			["facultyMembers", settled(facultyMembersResult)],
-			["notices", settled(noticesResult)],
-			["scholarships", settled(scholarshipsResult)],
-			["albums", settled(albumsResult)],
-			["facilities", settled(facilitiesResult)],
-			["resources", settled(resourcesResult)],
-			["boardResults", settled(boardResultsResult)],
-			["programs", settled(programsResult)],
-			["busRoutes", settled(busRoutesResult)],
-			["calendarEvents", settled(calendarEventsResult)],
-		];
-		for (const [key, rows] of collections) {
-			if (Array.isArray(rows) && rows.length > 0) content[key] = rows;
+		if (!globalContentInFlight) {
+			globalContentInFlight = loadGlobalContent()
+				.then((data) => {
+					globalContentCache = { at: Date.now(), data };
+					return data;
+				})
+				.finally(() => {
+					globalContentInFlight = null;
+				});
 		}
-
-		return {
-			config,
-			content,
-		};
+		return globalContentInFlight;
 	},
 	head: ({ loaderData }) => {
 		const config = loaderData?.config;
@@ -197,7 +228,8 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 			config?.seo?.description ||
 			"Everest English Boarding Secondary School (EEBSS) in Butwal, Nepal. Premier academic institution offering Early Childhood to Grade 12 (+2 Science & Management) affiliated with NEB Nepal.";
 		const defaultImage =
-			config?.seo?.ogImage || "https://everestebss.edu.np/schools/everest/logo.png";
+			config?.seo?.ogImage ||
+			"https://everestebss.edu.np/schools/everest/logo.png";
 
 		return {
 			meta: [
@@ -294,21 +326,19 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 					rel: "canonical",
 					href: "https://everestebss.edu.np",
 				},
+				{ rel: "preconnect", href: "https://fonts.googleapis.com" },
 				{
-					rel: "stylesheet",
-					href: globalCss,
+					rel: "preconnect",
+					href: "https://fonts.gstatic.com",
+					crossOrigin: "anonymous",
 				},
 				{
 					rel: "stylesheet",
-					href: appCss,
+					href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap",
 				},
 				{
 					rel: "stylesheet",
-					href: indexCss,
-				},
-				{
-					rel: "stylesheet",
-					href: themeCss,
+					href: siteCss,
 				},
 			],
 		};
@@ -335,7 +365,7 @@ const schoolStructuredData = {
 	url: "https://everestebss.edu.np",
 	logo: "https://everestebss.edu.np/schools/everest/logo.png",
 	image:
-		"https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1200&q=80",
+		"https://everestebss.edu.np/schools/everest/photos/campus-banner-1.webp",
 	description:
 		"Everest English Boarding Secondary School (EEBSS), established in 1985 AD (2042 BS), is one of the top and best schools in Nepal. Located in Butwal-8, Rupandehi, Everest EBSS provides premier education from Early Years through Grade 12 (+2 Science & Management) affiliated with National Examinations Board (NEB), Nepal.",
 	address: {
@@ -441,17 +471,19 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 					<Sidebar />
 					{children}
 				</AuthProvider>
-				<TanStackDevtools
-					config={{
-						position: "bottom-right",
-					}}
-					plugins={[
-						{
-							name: "Tanstack Router",
-							render: <TanStackRouterDevtoolsPanel />,
-						},
-					]}
-				/>
+				{import.meta.env.DEV ? (
+					<TanStackDevtools
+						config={{
+							position: "bottom-right",
+						}}
+						plugins={[
+							{
+								name: "Tanstack Router",
+								render: <TanStackRouterDevtoolsPanel />,
+							},
+						]}
+					/>
+				) : null}
 				<Scripts />
 			</body>
 		</html>

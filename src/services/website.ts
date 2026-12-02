@@ -271,7 +271,7 @@ export const BLOCK_LIBRARY: {
 			"The large image panel with eyebrow, headline and supporting text.",
 		group: "Layout",
 		defaults: {
-			image: "/schools/everest/landing-footage/frame_0001.jpeg",
+			image: "/schools/everest/everest-1280.webp",
 			eyebrow: "Everest entrance",
 			headline: "The digital entrance to the school.",
 			subheadline: "One community / connected responsibly",

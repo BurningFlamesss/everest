@@ -55,7 +55,7 @@ export const levels: Level[] = [
 		tagline: "Commerce taught with real ledgers and real cases.",
 		description:
 			"Management students work through the NEB syllabus alongside a case-based practicum: quarterly business simulations, a compulsory bookkeeping portfolio, and an internship week with Butwal-based enterprises in Grade 12.",
-		image: photo("computerLab"),
+		image: "/schools/everest/photos/free/hotel-management.webp",
 	},
 ];
 
@@ -1045,7 +1045,7 @@ export const programs: Program[] = [
 				frequency: "Annual",
 			},
 		],
-		image: photo("studentGroup"),
+		image: photo("classroomTeens"),
 		routineKey: "grade-11-12-management",
 		spotlight: true,
 	},
@@ -1139,7 +1139,7 @@ export const programs: Program[] = [
 				frequency: "Annual",
 			},
 		],
-		image: photo("studentLibrary"),
+		image: photo("computerLab"),
 		routineKey: "grade-11-12-management",
 	},
 ];

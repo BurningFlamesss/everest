@@ -255,7 +255,7 @@ export function FeeEstimator() {
 					</p>
 					<a
 						href={"tel:" + result.contactTel.replace(/[^+\d]/g, "")}
-						className="u-label inline-flex w-fit min-h-tap items-center gap-2 border-b-hair border-ink py-2 text-ink"
+						className="u-label inline-flex w-fit min-h-tap items-center gap-2 border-b-hair border-primary py-2 text-primary"
 						data-testid="fee-accounts-tel"
 					>
 						<Phone aria-hidden="true" size={14} />

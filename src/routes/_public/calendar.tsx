@@ -335,7 +335,7 @@ function RouteComponent() {
 								onClick={() => step(-1)}
 								data-testid="calendar-prev"
 								aria-label="Previous month"
-								className="inline-flex h-tap w-tap items-center justify-center rounded-ui border-hair border-n-300 text-ink hover:border-ink"
+								className="inline-flex h-tap w-tap items-center justify-center rounded-ui border-hair border-primary/30 text-ink hover:border-primary hover:text-primary"
 							>
 								<ChevronLeft aria-hidden="true" size={18} />
 							</button>
@@ -363,7 +363,7 @@ function RouteComponent() {
 								onClick={() => step(1)}
 								data-testid="calendar-next"
 								aria-label="Next month"
-								className="inline-flex h-tap w-tap items-center justify-center rounded-ui border-hair border-n-300 text-ink hover:border-ink"
+								className="inline-flex h-tap w-tap items-center justify-center rounded-ui border-hair border-primary/30 text-ink hover:border-primary hover:text-primary"
 							>
 								<ChevronRight aria-hidden="true" size={18} />
 							</button>

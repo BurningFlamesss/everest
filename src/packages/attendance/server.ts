@@ -159,11 +159,22 @@ export const getAttendanceSessionAction = createServerFn()
 	.validator(z.object({ id: z.string().min(1) }))
 	.handler(async ({ data }) => {
 		try {
-			await requireManager();
+			const { user } = await requireManager();
 			const session = await getAttendanceSession(data.id);
 
 			if (!session) {
 				return { success: false as const, error: "Session not found" };
+			}
+
+			const allowed = await canTeacherAccessCourse(
+				user.id,
+				session.course.id,
+				"MANAGE_ATTENDANCE",
+			);
+			if (!allowed) {
+				throw new AuthorizationError(
+					"You can only view attendance registers for subjects you teach.",
+				);
 			}
 
 			return { success: true as const, session };
@@ -176,7 +187,27 @@ export const deleteAttendanceSessionAction = createServerFn()
 	.validator(z.object({ id: z.string().min(1) }))
 	.handler(async ({ data }) => {
 		try {
-			await requireManager();
+			const { user } = await requireManager();
+			const current = await prisma.attendanceSession.findUnique({
+				where: { id: data.id },
+				select: { courseId: true },
+			});
+
+			if (!current) {
+				return { success: false as const, error: "Session not found" };
+			}
+
+			const allowed = await canTeacherAccessCourse(
+				user.id,
+				current.courseId,
+				"MANAGE_ATTENDANCE",
+			);
+			if (!allowed) {
+				throw new AuthorizationError(
+					"You can only delete attendance registers for subjects you teach.",
+				);
+			}
+
 			await deleteAttendanceSession(data.id);
 
 			return { success: true as const };
@@ -189,7 +220,18 @@ export const getAttendanceSummaryAction = createServerFn()
 	.validator(z.object({ courseId: z.string().min(1) }))
 	.handler(async ({ data }) => {
 		try {
-			await requireManager();
+			const { user } = await requireManager();
+			const allowed = await canTeacherAccessCourse(
+				user.id,
+				data.courseId,
+				"MANAGE_ATTENDANCE",
+			);
+			if (!allowed) {
+				throw new AuthorizationError(
+					"You can only view attendance summaries for subjects you teach.",
+				);
+			}
+
 			const summary = await getAttendanceSummary(data.courseId);
 
 			return { success: true as const, summary };

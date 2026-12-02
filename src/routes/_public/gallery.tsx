@@ -6,10 +6,7 @@ import { str } from "#/components/cms/block-fields";
 import { CmsSectionBox } from "#/components/cms/CmsSectionBox";
 import {
 	albums,
-	galleryCategories,
 	galleryIntro,
-	galleryYears,
-	totalPhotos,
 } from "#/content/gallery";
 import type { Album, Img } from "#/content/types";
 import { getSectionFields, sectionDefaults } from "#/lib/cms-sections";
@@ -47,6 +44,34 @@ const SPANS = [
 	"lg:col-span-4",
 ];
 
+/** Albums saved in the CMS override the database/static albums. */
+function albumsFromFields(value: unknown): Album[] {
+	if (!Array.isArray(value)) return [];
+	return value
+		.map((row, index) => {
+			const fields = (row ?? {}) as Record<string, unknown>;
+			const event = String(fields.event ?? "").trim();
+			const photos: Img[] = [1, 2, 3, 4]
+				.map((slot) => String(fields[`photo${slot}`] ?? "").trim())
+				.filter(Boolean)
+				.map((src) => ({
+					src,
+					alt: `${event || "Everest"} photograph`,
+					width: 1600,
+					height: 1066,
+				}));
+			return {
+				id: `cms-album-${index}`,
+				event,
+				year: String(fields.year ?? "").trim(),
+				category: String(fields.category ?? "").trim() || "Campus",
+				date: String(fields.date ?? "").trim(),
+				photos,
+			} satisfies Album;
+		})
+		.filter((album) => album.event.length > 0 && album.photos.length > 0);
+}
+
 export const Route = createFileRoute("/_public/gallery")({
 	head: () =>
 		pageMeta({
@@ -78,7 +103,6 @@ export default function RouteComponent() {
 		(useSearch({ strict: false }) as Record<string, unknown>) || {};
 	const cms = search.cms;
 	const { previewPage, dbAlbums } = Route.useLoaderData();
-	const activeAlbums = dbAlbums?.length > 0 ? dbAlbums : albums;
 
 	const publishedContent = useWebsitePageContent("gallery");
 	const preview = String(cms ?? "") === "1";
@@ -93,6 +117,25 @@ export default function RouteComponent() {
 		...sectionDefaults("gallery_grid"),
 		...getSectionFields(cmsData?.blocks, "gallery_grid"),
 	};
+
+	const cmsAlbums = albumsFromFields(gridSection.albums);
+	const activeAlbums = cmsAlbums.length
+		? cmsAlbums
+		: dbAlbums?.length > 0
+			? dbAlbums
+			: albums;
+	const activeCategories = Array.from(
+		new Set(activeAlbums.map((album) => album.category)),
+	).sort();
+	const activeYears = Array.from(
+		new Set(activeAlbums.map((album) => album.year)),
+	)
+		.sort()
+		.reverse();
+	const activePhotoCount = activeAlbums.reduce(
+		(total, album) => total + album.photos.length,
+		0,
+	);
 
 	const onSelectSection = (sectionType: BlockType) => {
 		window.parent?.postMessage(
@@ -158,7 +201,7 @@ export default function RouteComponent() {
 							str(headerSection, "title")
 						) : (
 							<>
-								<LedgerCount value={totalPhotos} testId="gallery-count" />{" "}
+								<LedgerCount value={activePhotoCount} testId="gallery-count" />{" "}
 								PHOTOGRAPHS
 							</>
 						)
@@ -174,7 +217,7 @@ export default function RouteComponent() {
 						data-testid="gallery-filter-category"
 					>
 						<span className="u-label mr-2 text-n-600">Category</span>
-						{galleryCategories.map((c) => (
+						{activeCategories.map((c) => (
 							<Chip
 								key={c}
 								selected={category === c}
@@ -190,7 +233,7 @@ export default function RouteComponent() {
 						data-testid="gallery-filter-year"
 					>
 						<span className="u-label mr-2 text-n-600">Academic year</span>
-						{galleryYears.map((y) => (
+						{activeYears.map((y) => (
 							<Chip
 								key={y}
 								selected={year === y}
@@ -323,7 +366,7 @@ export default function RouteComponent() {
 										<p className="max-w-measure text-body-l text-ink">
 											No album matches those filters. There are{" "}
 											{activeAlbums.length} events in total across{" "}
-											{galleryYears.length} academic years.
+											{activeYears.length} academic years.
 										</p>
 										<Button
 											variant="secondary"

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { auth } from "#/packages/auth/auth.ts";
 import {
 	AuthorizationError,
+	hasPermission,
 	requirePermission,
 } from "#/packages/auth/permissions.ts";
 import {
@@ -31,6 +32,19 @@ async function getCurrentUser() {
 	await requirePermission(session.user.id, "MANAGE_INVITES");
 
 	return session.user;
+}
+
+/**
+ * Inviting an administrator grants every permission except MANAGE_PERMISSIONS.
+ * MANAGE_INVITES alone is not enough: only a user who can already manage
+ * permissions (a super administrator by default) may mint an ADMIN account.
+ */
+async function assertCanGrantAdminRole(actorId: string) {
+	if (!(await hasPermission(actorId, "MANAGE_PERMISSIONS"))) {
+		throw new AuthorizationError(
+			"Only a super administrator can invite administrators.",
+		);
+	}
 }
 
 function toActionError(error: unknown) {
@@ -71,7 +85,8 @@ export const createStaffInviteAction = createServerFn()
 	.validator(staffInviteSchema)
 	.handler(async ({ data }) => {
 		try {
-			await getCurrentUser();
+			const actor = await getCurrentUser();
+			if (data.role === "ADMIN") await assertCanGrantAdminRole(actor.id);
 			const invite = await createStaffInvite(data);
 
 			return { success: true as const, invite };
@@ -298,7 +313,10 @@ export const importStaffAction = createServerFn()
 	.validator(importStaffSchema)
 	.handler(async ({ data }) => {
 		try {
-			await getCurrentUser();
+			const actor = await getCurrentUser();
+			if (data.rows.some((row) => row.role === "ADMIN")) {
+				await assertCanGrantAdminRole(actor.id);
+			}
 
 			const created: Array<{
 				name: string;

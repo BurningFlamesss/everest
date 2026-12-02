@@ -31,7 +31,7 @@ const DB_ROLE_TO_APP_ROLE: Record<string, Role> = {
 async function resolveSessionRole(
 	userId: string,
 	fallback?: string,
-): Promise<Role> {
+): Promise<Role | null> {
 	if (fallback && fallback in ROLE_PERMISSIONS) return fallback as Role;
 
 	try {
@@ -40,9 +40,10 @@ async function resolveSessionRole(
 			select: { role: true },
 			orderBy: { createdAt: "asc" },
 		});
-		return (row && DB_ROLE_TO_APP_ROLE[row.role]) || "staff";
+		return row ? (DB_ROLE_TO_APP_ROLE[row.role] ?? null) : null;
 	} catch {
-		return "staff";
+		// Fail closed: a lookup error must not grant any role.
+		return null;
 	}
 }
 
@@ -66,7 +67,11 @@ async function resolveSession(): Promise<{
 					id: session.user.id,
 					name: session.user.name,
 					email: session.user.email,
-					role: await resolveSessionRole(session.user.id, betterAuthUser.role),
+					role:
+						(await resolveSessionRole(
+							session.user.id,
+							betterAuthUser.role,
+						)) ?? "unprivileged",
 					image: session.user.image ?? undefined,
 				},
 				session: session.session as unknown as Session,

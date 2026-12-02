@@ -78,12 +78,85 @@ const ID = {
 
 export type MediaKey = keyof typeof ID;
 
+/**
+ * Stock placeholders replaced by semantically matched local photographs.
+ * Everything mapped here resolves to a local WebP under
+ * `public/schools/everest/photos/` (see `src/content/school-photos.ts`).
+ */
+const LOCAL: Partial<Record<MediaKey, string>> = {
+	/* --- Classrooms and academic life --- */
+	classroomTeens: "/schools/everest/photos/free/classroom.webp",
+	emptyClassroom: "/schools/everest/photos/free/classroom.webp",
+	primaryClassroom: "/schools/everest/photos/free/primary-school.webp",
+	youngLearners: "/schools/everest/photos/free/primary-school.webp",
+	earlyLearning: "/schools/everest/photos/free/primary-school.webp",
+	lectureRoom: "/schools/everest/photos/free/classroom.webp",
+	equations: "/schools/everest/photos/free/classroom.webp",
+	writingHands: "/schools/everest/photos/free/classroom.webp",
+
+	/* --- Library and reading --- */
+	libraryHall: "/schools/everest/photos/free/library.webp",
+	bookshelves: "/schools/everest/photos/free/library.webp",
+	libraryShelf: "/schools/everest/photos/free/library.webp",
+	booksStacked: "/schools/everest/photos/free/library.webp",
+	booksSpines: "/schools/everest/photos/free/library.webp",
+	studentLibrary: "/schools/everest/photos/free/library.webp",
+	readingSupport: "/schools/everest/photos/free/library.webp",
+
+	/* --- Science --- */
+	laboratory: "/schools/everest/photos/free/chemistry-lab.webp",
+	labGlassware: "/schools/everest/photos/free/chemistry-lab.webp",
+	colouredFlasks: "/schools/everest/photos/free/chemistry-lab.webp",
+	microscope: "/schools/everest/photos/free/biology-lab.webp",
+	dnaHelix: "/schools/everest/photos/free/biology-lab.webp",
+	molecule: "/schools/everest/photos/free/biology-lab.webp",
+	labCoat: "/schools/everest/photos/free/chemistry-lab.webp",
+
+	/* --- Technology and collaboration --- */
+	computerLab: "/schools/everest/photos/free/computer-lab.webp",
+	studyPair: "/schools/everest/photos/free/classroom.webp",
+	studentsTeamwork: "/schools/everest/photos/google-campus.webp",
+	studentGroup: "/schools/everest/photos/about.webp",
+	studentsWithBooks: "/schools/everest/photos/free/primary-school.webp",
+	teacherPortrait: "/schools/everest/faculty/krishna-neupane.jpg",
+
+	/* --- Sport --- */
+	athleticsTrack: "/schools/everest/photos/free/sports-day.webp",
+	pitchLine: "/schools/everest/photos/free/sports-day.webp",
+	basketball: "/schools/everest/photos/free/sports-day.webp",
+	indoorGym: "/schools/everest/photos/free/sports-day.webp",
+
+	/* --- Campus, residence and services --- */
+	schoolBuilding: "/schools/everest/photos/campus-building.webp",
+	auditoriumAudience: "/schools/everest/photos/event-3.webp",
+	auditoriumSeats: "/schools/everest/photos/event-3.webp",
+	assemblyCrowd: "/schools/everest/photos/campus-banner-1.webp",
+	hostelRoom: "/schools/everest/photos/campus-banner-3.webp",
+	diningHall: "/schools/everest/photos/free/cafeteria.webp",
+	nutritionBowl: "/schools/everest/photos/free/cafeteria.webp",
+	healthRoom: "/schools/everest/photos/free/health-room.webp",
+	coachBus: "/schools/everest/photos/free/school-bus.webp",
+	busFront: "/schools/everest/photos/free/school-bus.webp",
+	seedlings: "/schools/everest/photos/campus-panorama.webp",
+	gardening: "/schools/everest/photos/campus-panorama.webp",
+	himalaya: "/schools/everest/photos/free/excursion-pokhara.webp",
+
+	/* --- Arts --- */
+	musicStage: "/schools/everest/photos/event-1.webp",
+	performingArts: "/schools/everest/photos/event-3.webp",
+	craftSupplies: "/schools/everest/photos/free/art-class.webp",
+	paintBrushes: "/schools/everest/photos/free/art-class.webp",
+	paintBrush: "/schools/everest/photos/free/art-class.webp",
+	illustration: "/schools/everest/photos/free/art-class.webp",
+	abstractArt: "/schools/everest/photos/free/art-class.webp",
+};
+
 /** Wide editorial image (feature panels, programme headers). */
 export const photo = (key: MediaKey, width = 1600): string =>
-	`${BASE}/${ID[key]}?auto=format&fit=crop&w=${width}&q=80`;
+	LOCAL[key] ?? `${BASE}/${ID[key]}?auto=format&fit=crop&w=${width}&q=80`;
 
 /** Square thumbnail (rails, gallery tiles). */
 export const thumb = (key: MediaKey, size = 480): string =>
-	`${BASE}/${ID[key]}?auto=format&fit=crop&w=${size}&h=${size}&q=75`;
+	LOCAL[key] ?? `${BASE}/${ID[key]}?auto=format&fit=crop&w=${size}&h=${size}&q=75`;
 
 export const media = ID;

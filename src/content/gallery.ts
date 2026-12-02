@@ -1,11 +1,11 @@
-import { photos } from "./images";
+import { freePhotos, schoolPhotos } from "./school-photos";
 import type { Album } from "./types";
 
 export const galleryIntro = {
 	eyebrow: "04 / THE YEAR",
 	statement: ["ONE YEAR,", "GATHERED."],
 	support:
-		"Photographs from the 2082 and 2083 BS sessions, filed by event. Captions are written by the class that took them, which is why some of them are better than others.",
+		"Photographs from the school's archive, filed by event, with a few free-to-use photographs standing in where the archive is thin — the library interior and the Saraswati Puja festival among them.",
 };
 
 export const albums: Album[] = [
@@ -16,14 +16,10 @@ export const albums: Album[] = [
 		category: "Sports",
 		date: "3 Mangsir 2083",
 		photos: [
-			photos.sportsTrack,
-			photos.sportsField,
-			photos.medals,
-			photos.sportsCourt,
-			photos.sportsTeam,
-			photos.sportsCycling,
-			photos.sportsSwim,
-			photos.assemblyAerial,
+			freePhotos.sportsDay,
+			schoolPhotos.event5,
+			schoolPhotos.event6,
+			schoolPhotos.gallery1,
 		],
 	},
 	{
@@ -33,12 +29,10 @@ export const albums: Album[] = [
 		category: "Academic",
 		date: "10 Ashwin 2083",
 		photos: [
-			photos.labGlass,
-			photos.labPour,
-			photos.labWork,
-			photos.whiteboard,
-			photos.groupProject,
-			photos.computerLab,
+			freePhotos.chemistryLab,
+			freePhotos.biologyLab,
+			freePhotos.computerLab,
+			schoolPhotos.programme5,
 		],
 	},
 	{
@@ -48,11 +42,9 @@ export const albums: Album[] = [
 		category: "Festival",
 		date: "14 Magh 2083",
 		photos: [
-			photos.stage,
-			photos.celebration,
-			photos.groupOutdoors,
-			photos.booksStack,
-			photos.pencils,
+			freePhotos.saraswati1,
+			freePhotos.saraswati2,
+			schoolPhotos.event1,
 		],
 	},
 	{
@@ -62,11 +54,9 @@ export const albums: Album[] = [
 		category: "Ceremony",
 		date: "25 Chaitra 2082",
 		photos: [
-			photos.graduation,
-			photos.celebration,
-			photos.groupOutdoors,
-			photos.auditorium,
-			photos.assemblyHall,
+			freePhotos.graduation,
+			schoolPhotos.achievements,
+			schoolPhotos.event2,
 		],
 	},
 	{
@@ -76,12 +66,9 @@ export const albums: Album[] = [
 		category: "Excursion",
 		date: "18 Falgun 2082",
 		photos: [
-			photos.mountainsDawn,
-			photos.mountainsValley,
-			photos.mountainsRidge,
-			photos.sunflowers,
-			photos.mountainsNight,
-			photos.road,
+			freePhotos.excursion,
+			schoolPhotos.campusPanorama,
+			schoolPhotos.campusHeader,
 		],
 	},
 	{
@@ -91,12 +78,9 @@ export const albums: Album[] = [
 		category: "Academic",
 		date: "6 Bhadra 2082",
 		photos: [
-			photos.library,
-			photos.libraryAisle,
-			photos.libraryReading,
-			photos.libraryStacks,
-			photos.libraryGroup,
-			photos.booksApple,
+			freePhotos.library,
+			schoolPhotos.programme1,
+			schoolPhotos.about,
 		],
 	},
 	{
@@ -106,11 +90,9 @@ export const albums: Album[] = [
 		category: "Academic",
 		date: "5 Shrawan 2083",
 		photos: [
-			photos.assemblyHall,
-			photos.auditorium,
-			photos.groupStudy,
-			photos.groupProject,
-			photos.whiteboardPlan,
+			freePhotos.classroom,
+			schoolPhotos.gallery1,
+			schoolPhotos.gallery3,
 		],
 	},
 	{
@@ -120,14 +102,9 @@ export const albums: Album[] = [
 		category: "Everyday",
 		date: "Bhadra 2083",
 		photos: [
-			photos.classroomLesson,
-			photos.classroomStudents,
-			photos.classroomWriting,
-			photos.classroomPrimary,
-			photos.writingChild,
-			photos.writing,
-			photos.notebook,
-			photos.loveToLearn,
+			freePhotos.classroom,
+			freePhotos.primarySchool,
+			schoolPhotos.about,
 		],
 	},
 	{
@@ -137,10 +114,8 @@ export const albums: Album[] = [
 		category: "Ceremony",
 		date: "9 Poush 2083",
 		photos: [
-			photos.meeting,
-			photos.assemblyHall,
-			photos.groupStudy,
-			photos.campusMorning,
+			freePhotos.parentsMeeting,
+			schoolPhotos.achievements,
 		],
 	},
 ];

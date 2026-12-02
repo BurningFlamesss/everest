@@ -179,6 +179,19 @@ export async function listTransportAssignments() {
 export async function saveTransportAssignment(input: TransportAssignmentInput) {
 	const direction = input.direction ?? "BOTH";
 
+	// A stop only exists on one route; accepting a foreign stopId would put the
+	// student on a bus stop that is not served by the assigned route.
+	if (input.stopId) {
+		const stop = await prisma.transportStop.findUnique({
+			where: { id: input.stopId },
+			select: { routeId: true },
+		});
+
+		if (!stop || stop.routeId !== input.routeId) {
+			throw new Error("Stop does not belong to this route.");
+		}
+	}
+
 	return prisma.transportAssignment.upsert({
 		where: {
 			studentId_routeId_direction: {

@@ -93,6 +93,10 @@ export const PageHeader = ({
 			data-testid={testId}
 		>
 			<Reveal>
+				<span
+					aria-hidden="true"
+					className={`block w-12 bg-primary ${dense ? "mb-3.5 h-[2px]" : "mb-5 h-[2px]"}`}
+				/>
 				<p className="t-eyebrow" data-testid={`${testId}-eyebrow`}>
 					{eyebrow}
 				</p>

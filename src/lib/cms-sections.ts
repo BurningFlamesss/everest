@@ -1,4 +1,5 @@
 import type { BlockType, ContentBlock } from "@/types";
+import { albums as builtInAlbums } from "../content/gallery";
 import { photo } from "./media";
 import { routines as builtInRoutines } from "./routines";
 
@@ -65,7 +66,6 @@ export function pageSectionTypes(pageKey: CmsPageKey): BlockType[] {
 		case "home":
 			return [
 				"landing_hero",
-				"hero",
 				"landing_facts",
 				"discover_cards",
 				"landing_section_headings",
@@ -121,7 +121,7 @@ export const SECTION_LABELS: Partial<Record<BlockType, string>> = {
 	faculty_header: "Header",
 	faculty_leadership: "Leadership heading",
 	faculty_directory: "Directory heading",
-	landing_hero: "Hero overlays & footage",
+	landing_hero: "Hero slides & backdrop",
 	landing_facts: "Institution facts",
 	discover_cards: "Discover cards",
 	chapters: "Chapters",
@@ -155,7 +155,7 @@ export const SECTION_DEFAULTS: Partial<
 	Record<BlockType, Record<string, unknown>>
 > = {
 	auth_visual: {
-		image: "/schools/everest/landing-footage/frame_0001.jpeg",
+		image: "/schools/everest/everest-1280.webp",
 		eyebrow: "Everest entrance",
 		headline: "The digital entrance to the school.",
 		subheadline: "One community / connected responsibly",
@@ -198,21 +198,27 @@ export const SECTION_DEFAULTS: Partial<
 	// Landing page (/): seeds mirror the hardcoded LandingPage copy so the page
 	// renders identically before any admin edit.
 	landing_hero: {
-		text1Title: "A place to grow.",
-		text1Body: "Developing character, capability, and curiosity since 2050 BS.",
-		text2Title: "Future ready.",
-		text2Body:
-			"Our state-of-the-art facilities and modern curriculums empower students to thrive in an evolving world.",
-		text3Title: "Everest.",
-		text3Body: "The summit of education.",
-		// Scroll footage: frames live at <footageBase><footagePrefix>NNNN<footageExtension>.
-		footageBase: "/schools/everest/landing-footage/",
-		footagePrefix: "frame_",
-		footageExtension: ".jpeg",
-		footageFrameCount: 274,
-		// Auto-play: the hero plays like a video when the visitor is idle, and
-		// scrolling seeks. 0 disables auto-play.
-		autoplaySeconds: 14,
+		// One fixed plate behind four copy slides: the photograph does not
+		// change, only the programme text does.
+		image: "/schools/everest/everest-1920.webp",
+		// Seconds each slide holds before the next one fades in. 0 = manual only.
+		slideSeconds: 8,
+		slide1Title: "NEB +2 programme in Hotel Management",
+		slide1Body:
+			"National Education Board (NEB), Nepal, offers an excellent +2 programme in Science & Management. Since 2068, Everest English Boarding Secondary School has established itself as one of the leading Secondary Schools in Nepal and is best known for its progressive teaching and learning approach in student friendly environment.",
+		slide2Title: "K-10 Programme (CDC & NEB)",
+		slide2Body:
+			"Curriculum Development Center (CDC), Nepal, offers an excellent K-10 curriculum. Since 2042, Everest English Boarding Secondary School has established itself as one of the leading Secondary Schools in Nepal and is best known for its progressive teaching and learning approach in student friendly environment.",
+		slide3Title: "NEB +2 programme in Computer Science",
+		slide3Body:
+			"National Education Board (NEB), Nepal, offers an excellent +2 programme in Science & Management. Since 2068, Everest English Boarding Secondary School has established itself as one of the leading Secondary Schools in Nepal and is best known for its progressive teaching and learning approach in student friendly environment.",
+		slide4Title: "NEB +2 programme in Biology Science",
+		slide4Body:
+			"National Education Board (NEB), Nepal, offers an excellent +2 programme in Science & Management. Since 2068, Everest English Boarding Secondary School has established itself as one of the leading Secondary Schools in Nepal and is best known for its progressive teaching and learning approach in student friendly environment.",
+		primaryCtaLabel: "Start an application",
+		primaryCtaHref: "/admissions",
+		secondaryCtaLabel: "Explore programmes",
+		secondaryCtaHref: "/courses",
 	},
 	landing_facts: {
 		title: "Established in purpose.\nContemporary in outlook.",
@@ -292,7 +298,8 @@ export const SECTION_DEFAULTS: Partial<
 				block: "Institutional Policy",
 				studentsLove:
 					"Education is not just about filling minds, but igniting curiosity that lasts a lifetime.",
-				stats: "Core Focus | Academics\nApproach | Holistic\nValues | Integrity",
+				stats:
+					"Core Focus | Academics\nApproach | Holistic\nValues | Integrity",
 				gallery: `${photo("classroomTeens")}\n${photo("studentsWithBooks")}\n${photo("lectureRoom")}`,
 			},
 			{
@@ -306,7 +313,8 @@ export const SECTION_DEFAULTS: Partial<
 				block: "Administration",
 				studentsLove:
 					"The principal's door is always open—leadership here is about listening and guiding.",
-				stats: "Leadership | Krishna Neupane\nExperience | 25+ Years\nFocus | Excellence",
+				stats:
+					"Leadership | Krishna Neupane\nExperience | 25+ Years\nFocus | Excellence",
 				gallery: `${photo("teacherPortrait")}\n${photo("readingSupport")}\n${photo("auditoriumAudience")}`,
 			},
 			{
@@ -320,7 +328,8 @@ export const SECTION_DEFAULTS: Partial<
 				block: "Legacy & Timeline",
 				studentsLove:
 					"The history of our school is reflected in every brick and every lesson.",
-				stats: "Alumni Network | 4,500+\nAcademic Rank | Top 10\nCampus Expanse | 2 Blocks",
+				stats:
+					"Alumni Network | 4,500+\nAcademic Rank | Top 10\nCampus Expanse | 2 Blocks",
 				gallery: `${photo("libraryHall")}\n${photo("schoolBuilding")}\n${photo("himalaya")}`,
 			},
 			{
@@ -630,6 +639,16 @@ export const SECTION_DEFAULTS: Partial<
 	// Gallery page (/gallery): mirrors the route copy.
 	gallery_grid: {
 		title: "Campus Photo Albums",
+		albums: builtInAlbums.map((album) => ({
+			event: album.event,
+			year: album.year,
+			category: album.category,
+			date: album.date,
+			photo1: album.photos[0]?.src ?? "",
+			photo2: album.photos[1]?.src ?? "",
+			photo3: album.photos[2]?.src ?? "",
+			photo4: album.photos[3]?.src ?? "",
+		})),
 	},
 	// Calendar page (/calendar): mirrors the route copy.
 	featured_events: {
@@ -731,37 +750,6 @@ export const SECTION_PAGE_HEADLINE_DEFAULTS: Partial<
 	},
 };
 
-/** Default hero copy tailored specifically per public page. */
-export const SECTION_PAGE_HERO_DEFAULTS: Partial<
-	Record<
-		CmsPageKey,
-		{
-			eyebrow: string;
-			headline: string;
-			subheadline: string;
-			primaryCtaLabel: string;
-			primaryCtaHref: string;
-			secondaryCtaLabel: string;
-			secondaryCtaHref: string;
-			image?: string;
-		}
-	>
-> = {
-	// Home (/): the closing panel that rises over the scroll footage. It is the
-	// landing page's front door, so it carries the page's calls to action.
-	home: {
-		eyebrow: "Everest English Boarding · Butwal-8",
-		headline: "Educated for\nthe climb ahead.",
-		subheadline:
-			"Three decades of Science and Management teaching in Rupandehi — small classes, working laboratories, and a faculty that knows every name in the room.",
-		primaryCtaLabel: "Start an application",
-		primaryCtaHref: "/admissions",
-		secondaryCtaLabel: "Visit the campus",
-		secondaryCtaHref: "/contact",
-		image: "/schools/everest/landing-footage/frame_0139.jpeg",
-	},
-};
-
 export function sectionLabel(type: BlockType): string {
 	return SECTION_LABELS[type] ?? type.replace(/_/g, " ");
 }
@@ -771,9 +759,6 @@ export function sectionDefaults(
 	type: BlockType,
 	pageKey?: CmsPageKey,
 ): Record<string, unknown> {
-	if (type === "hero" && pageKey && SECTION_PAGE_HERO_DEFAULTS[pageKey]) {
-		return SECTION_PAGE_HERO_DEFAULTS[pageKey];
-	}
 	if (
 		type === "headline" &&
 		pageKey &&

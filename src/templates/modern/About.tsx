@@ -151,7 +151,7 @@ function About() {
 				</div>
 				<Link
 					to="/contact"
-					className="inline-flex items-center gap-3 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+					className="inline-flex items-center gap-3 rounded-full border border-primary bg-primary px-6 py-3 font-semibold text-primary-foreground transition-colors hover:bg-transparent hover:text-red-dark"
 				>
 					Contact the school <ArrowUpRight className="h-4 w-4" />
 				</Link>

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CheckCircle2, Loader2, MailPlus } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
 	AuthShell,
 	Field,
@@ -18,6 +18,11 @@ function RouteComponent() {
 	const [submittedEmail, setSubmittedEmail] = useState("");
 	const [error, setError] = useState("");
 	const [isSubmitting, setIsSubmitting] = useState(false);
+	const openedAt = useRef(0);
+
+	useEffect(() => {
+		openedAt.current = Date.now();
+	}, [submitted]);
 
 	const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
@@ -28,6 +33,7 @@ function RouteComponent() {
 		const email = String(formData.get("email") ?? "").trim();
 		const type = String(formData.get("type") ?? "STAFF") as "STAFF" | "STUDENT";
 		const message = String(formData.get("message") ?? "").trim();
+		const website = String(formData.get("website") ?? "").trim();
 
 		if (!name || !email) {
 			setError("Enter your name and email address.");
@@ -38,7 +44,14 @@ function RouteComponent() {
 
 		try {
 			const response = await requestInviteAction({
-				data: { name, email, type, message: message || undefined },
+				data: {
+					name,
+					email,
+					type,
+					message: message || undefined,
+					website: website || undefined,
+					formOpenedAt: openedAt.current || undefined,
+				},
 			});
 
 			if (!response.success) {
@@ -110,6 +123,19 @@ function RouteComponent() {
 			) : (
 				<form onSubmit={handleSubmit} className="space-y-4">
 					<FormError message={error} />
+
+					{/* Honeypot: hidden from people, tempting to form-filling bots. */}
+					<div aria-hidden="true" className="hidden">
+						<label>
+							Website
+							<input
+								type="text"
+								name="website"
+								tabIndex={-1}
+								autoComplete="off"
+							/>
+						</label>
+					</div>
 
 					<Field
 						label="Full name"

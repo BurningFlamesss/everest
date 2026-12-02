@@ -1,4 +1,5 @@
 import { SECTION_DEFAULTS } from "@/lib/cms-sections";
+import { sanitizeContentFields } from "@/lib/sanitize";
 import { prisma } from "@/lib/prisma";
 import type { BlockType, WebsitePage, WebsitePageKey } from "@/types";
 
@@ -111,12 +112,13 @@ export async function saveSectionFields(
 	actor: Actor,
 ): Promise<WebsitePage> {
 	const page = await findPage(key);
+	const safeFields = sanitizeContentFields(fields);
 	const existing = page.blocks.find((b) => b.type === sectionType);
 
 	if (existing) {
 		await prisma.contentBlock.update({
 			where: { id: existing.id },
-			data: { fields: fields as any, updatedAt: new Date() },
+			data: { fields: safeFields as any, updatedAt: new Date() },
 		});
 	} else {
 		const defaults =
@@ -136,7 +138,7 @@ export async function saveSectionFields(
 					sectionType.slice(1).replace(/_/g, " "),
 				visible: true,
 				order: maxOrder + 1,
-				fields: { ...defaults, ...fields } as any,
+				fields: { ...defaults, ...safeFields } as any,
 				pageId: page.id,
 			},
 		});
@@ -197,7 +199,7 @@ export async function updateBlockFields(
 
 	await prisma.contentBlock.update({
 		where: { id: blockId },
-		data: { fields: fields as any, updatedAt: new Date() },
+		data: { fields: sanitizeContentFields(fields) as any, updatedAt: new Date() },
 	});
 	await markDirty(key, actor);
 
@@ -393,7 +395,7 @@ const BLOCK_LIBRARY_DEFAULTS: Record<BlockType, Record<string, unknown>> = {
 		milestones: [{ year: "2000", title: "Milestone" }],
 	},
 	auth_visual: {
-		image: "/schools/everest/landing-footage/frame_0001.jpeg",
+		image: "/schools/everest/everest-1280.webp",
 		eyebrow: "Everest entrance",
 		headline: "The digital entrance to the school.",
 		subheadline: "One community / connected responsibly",
@@ -416,13 +418,24 @@ const BLOCK_LIBRARY_DEFAULTS: Record<BlockType, Record<string, unknown>> = {
 		linkHref: "/contact",
 	},
 	landing_hero: {
-		text1Title: "A place to grow.",
-		text1Body: "Developing character, capability, and curiosity since 2050 BS.",
-		text2Title: "Future ready.",
-		text2Body:
-			"Our state-of-the-art facilities and modern curriculums empower students to thrive in an evolving world.",
-		text3Title: "Everest.",
-		text3Body: "The summit of education.",
+		image: "/schools/everest/everest-1920.webp",
+		slideSeconds: 8,
+		slide1Title: "NEB +2 programme in Hotel Management",
+		slide1Body:
+			"National Education Board (NEB), Nepal, offers an excellent +2 programme in Science & Management. Since 2068, Everest English Boarding Secondary School has established itself as one of the leading Secondary Schools in Nepal and is best known for its progressive teaching and learning approach in student friendly environment.",
+		slide2Title: "K-10 Programme (CDC & NEB)",
+		slide2Body:
+			"Curriculum Development Center (CDC), Nepal, offers an excellent K-10 curriculum. Since 2042, Everest English Boarding Secondary School has established itself as one of the leading Secondary Schools in Nepal and is best known for its progressive teaching and learning approach in student friendly environment.",
+		slide3Title: "NEB +2 programme in Computer Science",
+		slide3Body:
+			"National Education Board (NEB), Nepal, offers an excellent +2 programme in Science & Management. Since 2068, Everest English Boarding Secondary School has established itself as one of the leading Secondary Schools in Nepal and is best known for its progressive teaching and learning approach in student friendly environment.",
+		slide4Title: "NEB +2 programme in Biology Science",
+		slide4Body:
+			"National Education Board (NEB), Nepal, offers an excellent +2 programme in Science & Management. Since 2068, Everest English Boarding Secondary School has established itself as one of the leading Secondary Schools in Nepal and is best known for its progressive teaching and learning approach in student friendly environment.",
+		primaryCtaLabel: "Start an application",
+		primaryCtaHref: "/admissions",
+		secondaryCtaLabel: "Explore programmes",
+		secondaryCtaHref: "/courses",
 	},
 	landing_facts: {
 		title: "Established in purpose.\nContemporary in outlook.",

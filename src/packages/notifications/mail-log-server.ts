@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { auth } from "#/packages/auth/auth.ts";
 import {
 	AuthorizationError,
-	requirePermission,
+	isManagementUser,
 } from "#/packages/auth/permissions.ts";
 import { prisma } from "#/packages/db/index.ts";
 
@@ -15,7 +15,12 @@ export const getMailLogFn = createServerFn().handler(async () => {
 			throw new AuthorizationError("Please sign in to continue");
 		}
 
-		await requirePermission(session.user.id, "MANAGE_DASHBOARD");
+		// Mail logs expose every recipient address and subject, so they are
+		// restricted to administrators rather than the MANAGE_DASHBOARD permission
+		// that every staff account holds by default.
+		if (!(await isManagementUser(session.user.id))) {
+			throw new AuthorizationError("You cannot view the mail log.");
+		}
 
 		const entries = await prisma.mailLog.findMany({
 			orderBy: { createdAt: "desc" },

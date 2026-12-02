@@ -313,7 +313,7 @@ function ActivitiesPage() {
 					<div className="flex items-center gap-3 shrink-0">
 						<Link
 							to="/login"
-							className="inline-flex min-h-11 items-center gap-2 rounded-chip bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90"
+							className="inline-flex min-h-11 items-center gap-2 rounded-chip border border-primary bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-transparent hover:text-red-dark"
 						>
 							Student Portal Sign In
 						</Link>

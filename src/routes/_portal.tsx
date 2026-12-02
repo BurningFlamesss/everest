@@ -15,7 +15,9 @@ export const Route = createFileRoute("/_portal")({
 function PortalLayoutRoute() {
 	return (
 		<PageShell>
-			<Outlet />
+			<div className="bg-[var(--paper)]">
+				<Outlet />
+			</div>
 		</PageShell>
 	);
 }
